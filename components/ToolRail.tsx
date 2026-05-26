@@ -182,7 +182,7 @@ export function ToolRail({
           onClick={() => handleClick(t)}
         >
           <Image
-            src={`/icons/${t.icon}`}
+            src={asset(`/icons/${t.icon}`)}
             alt={t.label}
             width={220}
             height={220}
