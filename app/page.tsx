@@ -267,42 +267,85 @@ export default function Home() {
   const nextZ = (prev: CanvasObj[]) =>
     prev.reduce((m, o) => Math.max(m, o.zIndex), 0) + 1;
 
-  const queueUpload = useCallback(async (files: FileList | File[], sourceUrl?: string) => {
+  const queueUpload = useCallback(async (files: FileList | File[]) => {
     const arr = Array.from(files);
-    const queue: PendingPhoto[] = [];
+    const addedPhotos: PhotoObj[] = [];
+    
     for (const file of arr) {
       if (!file.type.startsWith("image/")) continue;
-      const src = await readFileAsDataURL(file);
-      const { w, h } = await getImageDims(src);
-      const colors = await extractColors(src, 3);
-      const ratio = h / w;
-      queue.push({ src, width: PHOTO_DEFAULT_W, height: PHOTO_DEFAULT_W * ratio, colors, sourceUrl });
+      try {
+        const src = await readFileAsDataURL(file);
+        const { w, h } = await getImageDims(src);
+        const colors = await extractColors(src, 3);
+        const ratio = h / w;
+        
+        const offset = addedPhotos.length * 15;
+        const cx = size.w / 2 + offset;
+        const cy = size.h / 2 + offset;
+        
+        const newPhoto: PhotoObj = {
+          id: uid(),
+          type: "photo",
+          src,
+          x: cx,
+          y: cy,
+          width: PHOTO_DEFAULT_W,
+          height: PHOTO_DEFAULT_W * ratio,
+          rotation: Math.random() * 8 - 4,
+          flipX: false,
+          zIndex: 0,
+          colors,
+        };
+        addedPhotos.push(newPhoto);
+      } catch (err) {
+        console.error("Failed to load pasted/uploaded photo", err);
+      }
     }
-    if (queue.length) {
-      setPhotoQueue(queue);
-      setArmed("photo");
+    
+    if (addedPhotos.length > 0) {
+      setObjects((prev) => {
+        let maxZ = prev.reduce((m, o) => Math.max(m, o.zIndex), 0);
+        const finalized = addedPhotos.map((photo, index) => ({
+          ...photo,
+          zIndex: maxZ + 1 + index,
+        }));
+        return [...prev, ...finalized];
+      });
     }
-  }, []);
+  }, [size.w, size.h]);
 
   /* Place an image directly from an external URL (no fetch — uses URL as <img src>) */
   const queueUploadFromUrl = useCallback(async (url: string) => {
-    const { w, h } = await getImageDims(url);
-    if (w < 2 || h < 2) return;
-    const colors = await extractColors(url, 3); // may return [] if CORS-tainted
-    const ratio = h / w;
-    setPhotoQueue([
-      {
+    try {
+      const { w, h } = await getImageDims(url);
+      if (w < 2 || h < 2) return;
+      const colors = await extractColors(url, 3); // may return [] if CORS-tainted
+      const ratio = h / w;
+      
+      const newPhoto: PhotoObj = {
+        id: uid(),
+        type: "photo",
         src: url,
+        x: size.w / 2,
+        y: size.h / 2,
         width: PHOTO_DEFAULT_W,
         height: PHOTO_DEFAULT_W * ratio,
+        rotation: Math.random() * 8 - 4,
+        flipX: false,
+        zIndex: 0,
         colors,
-        sourceUrl: url,
-      },
-    ]);
-    setArmed("photo");
-  }, []);
+      };
+      
+      setObjects((prev) => {
+        let maxZ = prev.reduce((m, o) => Math.max(m, o.zIndex), 0);
+        return [...prev, { ...newPhoto, zIndex: maxZ + 1 }];
+      });
+    } catch (err) {
+      console.error("Failed to load photo from URL", err);
+    }
+  }, [size.w, size.h]);
 
-  /* Paste from clipboard — image data, OR image URL (fetched), with source URL captured */
+  /* Paste from clipboard — image data, OR image URL (fetched) */
   useEffect(() => {
     const onPaste = async (e: ClipboardEvent) => {
       const cd = e.clipboardData;
@@ -339,7 +382,7 @@ export default function Home() {
       }
       if (files.length) {
         e.preventDefault();
-        await queueUpload(files, sourceUrl);
+        await queueUpload(files);
         return;
       }
 
@@ -359,7 +402,7 @@ export default function Home() {
             if (blob.type.startsWith("image/")) {
               const ext = (blob.type.split("/")[1] || "png").split("+")[0];
               const file = new File([blob], `pasted.${ext}`, { type: blob.type });
-              await queueUpload([file], sourceUrl);
+              await queueUpload([file]);
               placed = true;
             }
           }
@@ -420,7 +463,6 @@ export default function Home() {
           flipX: false,
           zIndex: 0,
           colors: next.colors,
-          sourceUrl: next.sourceUrl,
         };
         setObjects((prev) => [...prev, { ...newPhoto, zIndex: nextZ(prev) }]);
         const rest = q.slice(1);

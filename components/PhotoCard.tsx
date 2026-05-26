@@ -39,6 +39,12 @@ export function PhotoCard({
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [cutPreview, setCutPreview] = useState<Pt[] | null>(null);
+  const [showLinkInput, setShowLinkInput] = useState(false);
+  const [tempUrl, setTempUrl] = useState(obj.sourceUrl || "");
+
+  useEffect(() => {
+    setTempUrl(obj.sourceUrl || "");
+  }, [obj.sourceUrl]);
 
   useEffect(() => {
     if (!cutPreview) return;
@@ -205,6 +211,35 @@ export function PhotoCard({
           />
         </svg>
       )}
+      {obj.sourceUrl && !armed && selected && showLinkInput && (
+        <a
+          href={obj.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            if (document.body.classList.contains("dragging")) {
+              e.preventDefault();
+            }
+          }}
+          className="absolute bottom-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 backdrop-blur-xs border border-stone-200 shadow-md text-stone-700 hover:text-amber-700 hover:bg-white hover:scale-105 transition-all duration-200"
+          title={`Go to link: ${obj.sourceUrl}`}
+        >
+          <svg
+            className="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+            />
+          </svg>
+        </a>
+      )}
       {selected && !armed && (
         <>
           <TransformHandles
@@ -226,6 +261,21 @@ export function PhotoCard({
               className="bg-white px-2 py-0.5 text-[10px] tracking-widest uppercase border border-stone-300 rounded-sm shadow-sm hover:bg-stone-50"
             >
               flip
+            </button>
+            <button
+              data-handle="link"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowLinkInput(!showLinkInput);
+              }}
+              className={`px-2 py-0.5 text-[10px] tracking-widest uppercase border rounded-sm shadow-sm flex items-center gap-1 transition-all duration-150 ${
+                showLinkInput || obj.sourceUrl
+                  ? "border-amber-600 text-amber-700 bg-amber-50 hover:bg-amber-100/70"
+                  : "bg-white border-stone-300 hover:bg-stone-50"
+              }`}
+            >
+              {obj.sourceUrl ? "linked" : "link"}
             </button>
             {obj.cutPath && (
               <button
@@ -252,6 +302,54 @@ export function PhotoCard({
               ✕
             </button>
           </div>
+
+          {showLinkInput && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="absolute right-0 -top-20 z-50 flex items-center gap-1 bg-white p-1.5 border border-stone-300 rounded-sm shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200"
+              style={{ width: "260px" }}
+            >
+              <input
+                type="text"
+                placeholder="Enter link URL (e.g. https://...)"
+                value={tempUrl}
+                onChange={(e) => setTempUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onUpdate({ sourceUrl: tempUrl.trim() || undefined });
+                    setShowLinkInput(false);
+                  } else if (e.key === "Escape") {
+                    e.stopPropagation();
+                    setShowLinkInput(false);
+                  }
+                }}
+                className="flex-1 px-2 py-1 text-[11px] border border-stone-200 rounded-xs focus:border-amber-500 focus:outline-hidden bg-stone-50"
+                autoFocus
+              />
+              <button
+                onClick={() => {
+                  onUpdate({ sourceUrl: tempUrl.trim() || undefined });
+                  setShowLinkInput(false);
+                }}
+                className="bg-stone-900 text-white px-2 py-1 text-[10px] rounded-xs font-semibold hover:bg-stone-800 transition-colors"
+              >
+                ✓
+              </button>
+              <button
+                onClick={() => {
+                  setTempUrl("");
+                  onUpdate({ sourceUrl: undefined });
+                  setShowLinkInput(false);
+                }}
+                className="bg-stone-100 text-stone-600 border border-stone-200 px-2 py-1 text-[10px] rounded-xs hover:bg-stone-200 transition-colors"
+                title="Clear link"
+              >
+                ✕
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

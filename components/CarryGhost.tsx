@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { asset } from "@/lib/asset";
 import type { TapeStyle, ToolKind } from "@/lib/types";
 
 interface Props {
@@ -29,7 +30,7 @@ function ClickPointer({ pos }: { pos: { x: number; y: number } }) {
       }}
     >
       <Image
-        src="/icons/mouse.png"
+        src={asset("/icons/mouse.png")}
         alt=""
         width={32}
         height={32}
@@ -61,7 +62,7 @@ export function CarryGhost({ tool, pendingPhotoSrc, hidden }: Props) {
         style={{ left: pos.x, top: pos.y, transform: "translate(-22%, -10%)" }}
       >
         <Image
-          src="/icons/mouse.png"
+          src={asset("/icons/mouse.png")}
           alt=""
           width={56}
           height={56}
@@ -85,7 +86,7 @@ export function CarryGhost({ tool, pendingPhotoSrc, hidden }: Props) {
           }}
         >
           <Image
-            src="/icons/rolltape.png"
+            src={asset("/icons/rolltape.png")}
             alt=""
             width={130}
             height={130}
@@ -106,7 +107,7 @@ export function CarryGhost({ tool, pendingPhotoSrc, hidden }: Props) {
           className="carry-ghost"
           style={{ left: pos.x, top: pos.y, transform: "translate(-30%, -85%) rotate(-25deg)" }}
         >
-          <Image src="/icons/pencil.png" alt="" width={90} height={90} className="png-outline" />
+          <Image src={asset("/icons/pencil.png")} alt="" width={90} height={90} className="png-outline" />
         </div>
         <ClickPointer pos={pos} />
       </>
@@ -139,19 +140,19 @@ export function CarryGhost({ tool, pendingPhotoSrc, hidden }: Props) {
           />
         )}
         {tool === "pin" && (
-          <Image src="/icons/pin.png" alt="" width={70} height={70} className="png-outline" />
+          <Image src={asset("/icons/pin.png")} alt="" width={70} height={70} className="png-outline" />
         )}
         {tool === "wax" && (
-          <Image src="/icons/stamp.png" alt="" width={90} height={90} className="png-outline" />
+          <Image src={asset("/icons/stamp.png")} alt="" width={90} height={90} className="png-outline" />
         )}
         {tool === "sticker" && (
-          <Image src="/icons/sticker.png" alt="" width={80} height={80} className="png-outline" style={{ transform: "rotate(-6deg)" }} />
+          <Image src={asset("/icons/sticker.png")} alt="" width={80} height={80} className="png-outline" style={{ transform: "rotate(-6deg)" }} />
         )}
         {tool === "memo" && (
-          <Image src="/icons/memo.png" alt="" width={95} height={95} className="png-outline" />
+          <Image src={asset("/icons/memo.png")} alt="" width={95} height={95} className="png-outline" />
         )}
         {tool === "text" && (
-          <Image src="/icons/keyboard.png" alt="" width={130} height={130} className="png-outline" />
+          <Image src={asset("/icons/keyboard.png")} alt="" width={130} height={130} className="png-outline" />
         )}
       </div>
       <ClickPointer pos={pos} />

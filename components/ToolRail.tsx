@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { playPaperSound } from "@/lib/audio";
+import { asset } from "@/lib/asset";
 import type { ShapeKind, TapeStyle, ToolKind } from "@/lib/types";
 
 const TAPE_STYLES: TapeStyle[] = ["polka", "stripe", "vellum", "kraft", "black", "blush"];
